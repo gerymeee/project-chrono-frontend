@@ -67,9 +67,16 @@
     });
 
     const bg = document.getElementById('bgPreload');
-    bg.onload = function() {
+    function removePreloader() {
       document.body.classList.add('loaded');
-    };
+    }
+
+    if (bg.complete) {
+      removePreloader();
+    } else {
+      bg.onload = removePreloader;
+      bg.onerror = removePreloader;
+    }
   </script>
 
   <script>
@@ -95,7 +102,7 @@
         }
       })
       .catch(error => {
-        // 5. Fallback for Guests
+        // Fallback for Guests
         document.getElementById('letter-content').innerHTML = `
         <div style="text-align: center; margin-top: 80px;">
           <span style="font-size: 1.5rem; color: #4d2902;">Sealed Memory</span>
