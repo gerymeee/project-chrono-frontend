@@ -77,19 +77,16 @@
 <audio id="bg-music" loop><source src="music/sealed-with-love.mp3" type="audio/mpeg" /></audio>
 
 <script>
-    // Wait for the page to fully load
-    document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', () => {
     const authBtn = document.getElementById('logoutBtn');
     const token = localStorage.getItem('memoryCapsuleToken');
 
-    // Set text based on status
     if (token) {
       authBtn.textContent = 'Log Out';
     } else {
       authBtn.textContent = 'Go back to Log-in';
     }
 
-    // Handle Auth click
     authBtn.addEventListener('click', () => {
       if (token) {
         localStorage.removeItem('memoryCapsuleToken');
@@ -97,39 +94,58 @@
       window.location.href = 'login.html';
     });
 
-    // Handle Music click with Fade In/Out
+    // --- MUSIC CONTROLS ---
     const audio = document.getElementById('bg-music');
     const musicBtn = document.getElementById('musicBtn');
     let fadeInterval;
+    let isManualFading = false; 
 
+    // Seamless Loop Fading
+    audio.addEventListener('timeupdate', () => {
+      if (isManualFading || audio.paused || !audio.duration) return;
+
+      const fadeTime = 2.0; 
+      const timeLeft = audio.duration - audio.currentTime;
+
+      if (timeLeft <= fadeTime) {
+        audio.volume = Math.max(0, timeLeft / fadeTime);
+      } else if (audio.currentTime <= fadeTime) {
+        audio.volume = Math.min(1, audio.currentTime / fadeTime);
+      } else {
+        audio.volume = 1;
+      }
+    });
+
+    // Manual Play/Pause Fading
     musicBtn.addEventListener('click', () => {
       clearInterval(fadeInterval);
+      isManualFading = true;       
 
       if (audio.paused) {
-        // --- FADE IN ---
         musicBtn.textContent = '⏸ Pause Music';
         audio.volume = 0; 
         audio.play();
         
         fadeInterval = setInterval(() => {
           if (audio.volume < 0.95) {
-            audio.volume += 0.05; // Turn it up by 5% every 50 milliseconds
+            audio.volume += 0.05; 
           } else {
             audio.volume = 1; 
+            isManualFading = false; 
             clearInterval(fadeInterval);
           }
         }, 50);
 
       } else {
-        // --- FADE OUT ---
         musicBtn.textContent = '🎵 Play Music';
         
         fadeInterval = setInterval(() => {
           if (audio.volume > 0.05) {
-            audio.volume -= 0.05; // Turn it down by 5% every 50 milliseconds
+            audio.volume -= 0.05; 
           } else {
             audio.volume = 0; 
-            audio.pause();   
+            audio.pause();    
+            isManualFading = false; 
             clearInterval(fadeInterval);
           }
         }, 50);
